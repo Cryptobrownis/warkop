@@ -1,0 +1,1675 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#171b20">
+<title>Warkop Simulator Mobile</title>
+
+<style>
+:root {
+  --bg:#171b20;
+  --panel:#252d34;
+  --panel2:#303b43;
+  --gold:#e7ad62;
+  --text:#f4eee4;
+  --muted:#aeb8bd;
+  --green:#65bd82;
+  --red:#d96d61;
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body {
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  overscroll-behavior:none;
+  touch-action:pan-y;
+}
+
+button {
+  border:0;
+  border-radius:9px;
+  padding:11px;
+  min-height:42px;
+  color:#24190e;
+  background:var(--gold);
+  font-weight:bold;
+  font-size:12px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+button:active {
+  transform:scale(.97);
+}
+
+button:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:#52616b;
+  color:white;
+}
+
+.danger {
+  background:#a64f47;
+  color:white;
+}
+
+#game {
+  height:100dvh;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  padding:5px;
+  gap:5px;
+}
+
+/* HEADER */
+
+header {
+  height:52px;
+  flex-shrink:0;
+  background:var(--panel);
+  border:1px solid #414d55;
+  border-radius:10px;
+  padding:6px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.brand {
+  min-width:120px;
+}
+
+.brand h1 {
+  margin:0;
+  color:var(--gold);
+  font-size:15px;
+}
+
+.brand small {
+  color:var(--muted);
+  font-size:9px;
+}
+
+.stats {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.stats strong {
+  color:var(--gold);
+}
+
+/* MAIN GAME */
+
+.main {
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(245px, 30%);
+  gap:6px;
+}
+
+#scene {
+  position:relative;
+  min-width:0;
+  min-height:0;
+  background:#344b46;
+  border:2px solid #69523b;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+#world {
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:pan-y;
+}
+
+#dayLabel {
+  position:absolute;
+  left:9px;
+  top:8px;
+  padding:6px 9px;
+  border-radius:7px;
+  background:#17201cbb;
+  font-size:11px;
+  pointer-events:none;
+}
+
+#sceneHint {
+  position:absolute;
+  left:50%;
+  bottom:8px;
+  transform:translateX(-50%);
+  padding:5px 10px;
+  border-radius:8px;
+  background:#101715bb;
+  color:white;
+  font-size:10px;
+  white-space:nowrap;
+  pointer-events:none;
+}
+
+/* SIDE PANEL */
+
+#side {
+  min-width:0;
+  min-height:0;
+  background:var(--panel);
+  border:1px solid #414d55;
+  border-radius:10px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.side-header {
+  padding:9px 9px 6px;
+  border-bottom:1px solid #414d55;
+}
+
+.side-header h2 {
+  font-size:14px;
+  color:var(--gold);
+  margin:0 0 7px;
+}
+
+.tabs {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+}
+
+.tab {
+  background:#3a454d;
+  color:#dce1e2;
+  padding:8px 3px;
+  min-height:35px;
+  font-size:10px;
+}
+
+.tab.active {
+  background:var(--gold);
+  color:#24190e;
+}
+
+#sideContent {
+  flex:1;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:8px;
+  scrollbar-width:thin;
+}
+
+.section-title {
+  font-size:12px;
+  font-weight:bold;
+  color:var(--gold);
+  margin:2px 0 8px;
+}
+
+.customer-card {
+  width:100%;
+  text-align:left;
+  background:var(--panel2);
+  color:white;
+  border:1px solid #4b5962;
+  margin-bottom:6px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  padding:8px;
+  min-height:48px;
+}
+
+.customer-card.active {
+  border:2px solid var(--gold);
+  background:#514331;
+}
+
+.customer-card small {
+  display:block;
+  color:#c4cdd0;
+  font-size:10px;
+  margin-top:3px;
+}
+
+.patience {
+  height:4px;
+  width:100%;
+  background:#60433c;
+  border-radius:4px;
+  margin-top:5px;
+  overflow:hidden;
+}
+
+.patience span {
+  display:block;
+  height:100%;
+  background:var(--green);
+}
+
+.order-box {
+  background:#192126;
+  border:1px solid #46535b;
+  border-radius:9px;
+  padding:10px;
+  margin-bottom:9px;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.order-line {
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #364148;
+  padding:5px 0;
+}
+
+.menu-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+
+.menu-item {
+  background:var(--panel2);
+  border:1px solid #4a5962;
+  border-radius:9px;
+  padding:8px 5px;
+  text-align:center;
+  min-width:0;
+}
+
+.menu-item .emoji {
+  font-size:23px;
+}
+
+.menu-item strong {
+  display:block;
+  font-size:10px;
+  margin:4px 0;
+}
+
+.menu-item small {
+  display:block;
+  color:#c1c9cb;
+  font-size:9px;
+  margin-bottom:6px;
+}
+
+.menu-item button {
+  width:100%;
+  padding:7px 2px;
+  min-height:34px;
+  font-size:10px;
+}
+
+.tray {
+  background:#192126;
+  border-radius:8px;
+  padding:9px;
+  margin:8px 0;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.action-row {
+  display:flex;
+  gap:5px;
+  margin-top:8px;
+}
+
+.action-row button {
+  flex:1;
+  padding:8px 3px;
+  min-height:39px;
+}
+
+.upgrade-item {
+  background:var(--panel2);
+  border-radius:8px;
+  padding:9px;
+  margin-bottom:7px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+}
+
+.upgrade-item small {
+  display:block;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.upgrade-item button {
+  min-width:75px;
+  padding:7px 4px;
+  font-size:10px;
+}
+
+#log {
+  font-size:10px;
+  color:#c8d0d3;
+  line-height:1.8;
+  background:#192126;
+  padding:8px;
+  border-radius:8px;
+  max-height:100px;
+  overflow:auto;
+}
+
+.side-footer {
+  padding:6px;
+  border-top:1px solid #414d55;
+  display:flex;
+  gap:5px;
+}
+
+.side-footer button {
+  flex:1;
+  min-height:35px;
+  padding:6px 3px;
+  font-size:10px;
+}
+
+/* POPUP */
+
+#modal {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#000b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal-card {
+  width:min(380px,100%);
+  background:#29343b;
+  border:2px solid var(--gold);
+  border-radius:14px;
+  padding:22px;
+  text-align:center;
+  box-shadow:0 15px 50px #0009;
+}
+
+.modal-card h2 {
+  color:var(--gold);
+  font-size:20px;
+}
+
+.modal-card p {
+  color:#e4e5e1;
+  line-height:1.6;
+  font-size:13px;
+}
+
+.modal-card button {
+  width:100%;
+  margin-top:10px;
+}
+
+.hidden {
+  display:none!important;
+}
+
+/* PORTRAIT WARNING */
+
+#rotateWarning {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#171b20;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:30px;
+}
+
+#rotateWarning div {
+  max-width:280px;
+}
+
+#rotateWarning .phone {
+  font-size:65px;
+  margin-bottom:15px;
+}
+
+#rotateWarning h2 {
+  color:var(--gold);
+}
+
+@media (orientation:portrait) and (max-width:800px) {
+  #rotateWarning {
+    display:flex;
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width:1000px) {
+  #game {
+    max-width:1500px;
+    margin:auto;
+  }
+}
+
+/* SMALL LANDSCAPE */
+
+@media (orientation:landscape) and (max-height:450px) {
+  #game {
+    padding:3px;
+    gap:3px;
+  }
+
+  header {
+    height:43px;
+    padding:4px 8px;
+  }
+
+  .brand h1 {
+    font-size:13px;
+  }
+
+  .brand small {
+    display:none;
+  }
+
+  .stats {
+    font-size:10px;
+    gap:8px;
+  }
+
+  .side-header {
+    padding:5px 7px;
+  }
+
+  .side-header h2 {
+    font-size:12px;
+    margin-bottom:4px;
+  }
+
+  .tab {
+    min-height:29px;
+    padding:5px 2px;
+  }
+
+  #sideContent {
+    padding:6px;
+  }
+
+  .side-footer {
+    padding:4px;
+  }
+
+  .side-footer button {
+    min-height:29px;
+  }
+
+  .menu-item {
+    padding:5px 3px;
+  }
+
+  .menu-item .emoji {
+    font-size:19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="rotateWarning">
+  <div>
+    <div class="phone">📱 ↻</div>
+    <h2>Putar Smartphone</h2>
+    <p>Warkop Simulator dirancang untuk dimainkan dalam posisi landscape (horizontal).</p>
+  </div>
+</div>
+
+<div id="game">
+
+<header>
+  <div class="brand">
+    <h1>☕ WARKOP SIMULATOR</h1>
+    <small>Mahasiswa merintis usaha</small>
+  </div>
+
+  <div class="stats">
+    <span>💰 <strong id="money">Rp 50.000</strong></span>
+    <span>⭐ <strong id="rep">50</strong></span>
+    <span>📅 <strong id="day">1</strong></span>
+    <span>🕒 <strong id="clock">07:00</strong></span>
+  </div>
+</header>
+
+<div class="main">
+
+  <div id="scene">
+    <canvas id="world" width="900" height="600"></canvas>
+    <div id="dayLabel">🌅 PAGI</div>
+    <div id="sceneHint">👆 Tap pelanggan untuk memilih</div>
+  </div>
+
+  <div id="side">
+
+    <div class="side-header">
+      <h2>🏪 OPERASIONAL WARKOP</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="customers">👥 Tamu</button>
+        <button class="tab" data-tab="kitchen">🍳 Dapur</button>
+        <button class="tab" data-tab="shop">🏪 Toko</button>
+      </div>
+    </div>
+
+    <div id="sideContent"></div>
+
+    <div class="side-footer">
+      <button class="secondary" onclick="togglePause()" id="pauseButton">⏸ Pause</button>
+      <button class="secondary" onclick="saveGame()">💾 Simpan</button>
+      <button class="secondary" onclick="showLog()">📖 Log</button>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="modal-card">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <button onclick="closeModal()">Lanjutkan</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ========================================
+// 1. DATA GAME
+// ========================================
+
+const canvas=document.getElementById("world");
+const ctx=canvas.getContext("2d");
+
+const W=900;
+const H=600;
+
+const menus=[
+  {id:"kopi",name:"Kopi Hitam",icon:"☕",price:5000,cost:1500,time:3},
+  {id:"teh",name:"Es Teh",icon:"🥤",price:4000,cost:1000,time:2},
+  {id:"mie",name:"Mi Instan",icon:"🍜",price:10000,cost:4000,time:5},
+  {id:"gorengan",name:"Gorengan",icon:"🍘",price:3000,cost:1000,time:2},
+  {id:"roti",name:"Roti Bakar",icon:"🍞",price:8000,cost:3000,time:4},
+  {id:"susu",name:"Susu Hangat",icon:"🥛",price:6000,cost:2000,time:3}
+];
+
+const names=[
+  "Budi","Andi","Rina","Siti","Doni",
+  "Agus","Dewi","Fajar","Nina","Rudi",
+  "Bayu","Alya","Rizky","Dimas"
+];
+
+const upgrades=[
+  {id:"table",name:"Tambah Meja",description:"Tambah kapasitas pelanggan.",base:25000,max:3},
+  {id:"kitchen",name:"Dapur Modern",description:"Mempercepat proses memasak.",base:35000,max:3},
+  {id:"decoration",name:"Dekorasi",description:"Menambah daya tarik warkop.",base:30000,max:3},
+  {id:"staff",name:"Pekerja",description:"Mempercepat pelayanan.",base:50000,max:2}
+];
+
+const defaultState={
+  money:50000,
+  reputation:50,
+  day:1,
+  minutes:420,
+  served:0,
+  customerId:0,
+  selected:null,
+  customers:[],
+  tray:[],
+  upgrades:{table:0,kitchen:0,decoration:0,staff:0},
+  storyStage:0,
+  running:true,
+  spawnTimer:5
+};
+
+let state=structuredClone(defaultState);
+let currentTab="customers";
+let lastFrame=0;
+let autoSave=0;
+let logMessages=[];
+let cookJobs={};
+let lastUI=0;
+
+
+// ========================================
+// 2. FUNGSI UMUM
+// ========================================
+
+const $=id=>document.getElementById(id);
+
+function money(n) {
+  return "Rp "+Math.floor(n).toLocaleString("id-ID");
+}
+
+function random(min,max) {
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function menuById(id) {
+  return menus.find(m=>m.id===id);
+}
+
+function writeLog(text) {
+  logMessages.unshift(text);
+  logMessages=logMessages.slice(0,35);
+  renderLog();
+}
+
+function renderLog() {
+  if(!$("log")) return;
+
+  $("log").innerHTML=logMessages.map(x=>
+    `<div>• ${escapeHTML(x)}</div>`
+  ).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function updateHeader() {
+  $("money").textContent=money(state.money);
+  $("rep").textContent=state.reputation;
+  $("day").textContent=state.day;
+
+  const h=Math.floor(state.minutes/60)%24;
+  const m=Math.floor(state.minutes%60);
+
+  $("clock").textContent=
+    String(h).padStart(2,"0")+":"+
+    String(m).padStart(2,"0");
+
+  $("dayLabel").textContent=
+    h<10?"🌅 PAGI":
+    h<15?"☀️ SIANG":
+    h<18?"🌇 SORE":"🌙 MALAM";
+
+  $("pauseButton").textContent=
+    state.running?"⏸ Pause":"▶ Lanjut";
+}
+
+
+// ========================================
+// 3. SISTEM TAB
+// ========================================
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    currentTab=button.dataset.tab;
+
+    document.querySelectorAll(".tab").forEach(b=>
+      b.classList.toggle("active",b===button)
+    );
+
+    renderPanel();
+  });
+});
+
+function renderPanel() {
+  if(currentTab==="customers") renderCustomers();
+  if(currentTab==="kitchen") renderKitchen();
+  if(currentTab==="shop") renderShop();
+}
+
+
+// ========================================
+// 4. SISTEM PELANGGAN
+// ========================================
+
+function spawnCustomer() {
+  const max=3+state.upgrades.table*2;
+
+  if(state.customers.length>=max) return;
+
+  const count=random(1,2);
+  const order=[];
+
+  while(order.length<count) {
+    const id=menus[random(0,menus.length-1)].id;
+    if(!order.includes(id)) order.push(id);
+  }
+
+  const c={
+    id:++state.customerId,
+    name:names[random(0,names.length-1)],
+    order,
+    patience:100,
+    x:random(180,650),
+    y:random(235,430),
+    color:["#a95b45","#527c9a","#8d7351","#63856a","#805c92"][random(0,4)],
+    phase:Math.random()*6
+  };
+
+  state.customers.push(c);
+
+  if(state.selected===null) state.selected=c.id;
+
+  writeLog(c.name+" datang ke warkop.");
+  renderPanel();
+}
+
+function selectedCustomer() {
+  return state.customers.find(c=>c.id===state.selected)||null;
+}
+
+function selectCustomer(id) {
+  state.selected=id;
+  currentTab="customers";
+
+  document.querySelectorAll(".tab").forEach(b=>
+    b.classList.toggle("active",b.dataset.tab==="customers")
+  );
+
+  renderPanel();
+}
+
+function removeCustomer(id) {
+  state.customers=state.customers.filter(c=>c.id!==id);
+
+  if(state.selected===id) {
+    state.selected=state.customers.length?
+      state.customers[0].id:null;
+  }
+
+  renderPanel();
+}
+
+
+// ========================================
+// 5. PANEL PELANGGAN
+// ========================================
+
+function renderCustomers() {
+  const content=$("sideContent");
+  const c=selectedCustomer();
+
+  let html=`
+    <div class="section-title">DAFTAR PELANGGAN (${state.customers.length})</div>
+  `;
+
+  if(state.customers.length===0) {
+    html+=`<div class="order-box">Belum ada pelanggan. Tunggu pelanggan datang.</div>`;
+  }
+
+  state.customers.forEach(x=>{
+    html+=`
+      <button class="customer-card ${x.id===state.selected?"active":""}"
+        onclick="selectCustomer(${x.id})">
+        <div>
+          👤 <strong>${escapeHTML(x.name)}</strong>
+          <small>${x.order.length} jenis pesanan</small>
+          <div class="patience">
+            <span style="width:${Math.max(0,x.patience)}%"></span>
+          </div>
+        </div>
+        <span>›</span>
+      </button>
+    `;
+  });
+
+  if(c) {
+    html+=`
+      <div class="section-title">🧾 PESANAN ${escapeHTML(c.name)}</div>
+      <div class="order-box">
+        ${c.order.map(id=>{
+          const m=menuById(id);
+          const ready=state.tray.includes(id);
+
+          return `
+            <div class="order-line">
+              <span>${m.icon} ${m.name}</span>
+              <strong>${ready?"✅ Siap":"⏳ Belum"}</strong>
+            </div>
+          `;
+        }).join("")}
+        <p>Kesabaran: ${Math.ceil(c.patience)}%</p>
+      </div>
+      <div class="section-title">MEJA PENYAJIAN</div>
+      <div class="tray">
+        ${state.tray.length?
+          state.tray.map(id=>menuById(id).icon+" "+menuById(id).name).join("<br>"):
+          "Belum ada makanan."}
+      </div>
+      <div class="action-row">
+        <button onclick="serve()">🍽 SAJIKAN</button>
+        <button class="secondary" onclick="clearTray()">🗑 Bersihkan</button>
+      </div>
+    `;
+  }
+
+  content.innerHTML=html;
+}
+
+
+// ========================================
+// 6. SISTEM DAPUR
+// ========================================
+
+function renderKitchen() {
+  const content=$("sideContent");
+  const c=selectedCustomer();
+
+  let html=`
+    <div class="section-title">🍳 DAPUR WARKOP</div>
+    <div class="order-box">
+      ${c?
+        "Pesanan aktif: "+escapeHTML(c.name):
+        "Pilih pelanggan terlebih dahulu di tab Tamu."}
+    </div>
+    <div class="menu-grid">
+  `;
+
+  menus.forEach(m=>{
+    const isOrdered=c&&c.order.includes(m.id);
+    const already=state.tray.includes(m.id);
+    const busy=!!cookJobs[m.id];
+
+    html+=`
+      <div class="menu-item">
+        <div class="emoji">${m.icon}</div>
+        <strong>${m.name}</strong>
+        <small>${money(m.price)}</small>
+        <small>Modal: ${money(m.cost)}</small>
+        <button
+          onclick="cook('${m.id}')"
+          ${!c||!isOrdered||already||busy||state.money<m.cost?"disabled":""}>
+          ${busy?"Memasak...":already?"Sudah siap":"Buat"}
+        </button>
+      </div>
+    `;
+  });
+
+  html+=`
+    </div>
+    <div class="tray">
+      <strong>Hasil masakan</strong><br>
+      ${state.tray.length?
+        state.tray.map(id=>menuById(id).icon+" "+menuById(id).name).join("<br>"):
+        "Belum ada masakan."}
+    </div>
+    <div class="action-row">
+      <button onclick="serve()">🍽 Sajikan</button>
+      <button class="secondary" onclick="clearTray()">Kosongkan</button>
+    </div>
+  `;
+
+  content.innerHTML=html;
+}
+
+function cook(id) {
+  const c=selectedCustomer();
+  const m=menuById(id);
+
+  if(!c) {
+    writeLog("Pilih pelanggan terlebih dahulu.");
+    return;
+  }
+
+  if(!c.order.includes(id)) {
+    writeLog("Menu tersebut tidak dipesan.");
+    return;
+  }
+
+  if(state.tray.includes(id)||cookJobs[id]) return;
+
+  if(state.money<m.cost) {
+    writeLog("Uang tidak cukup membeli bahan.");
+    return;
+  }
+
+  state.money-=m.cost;
+
+  const seconds=Math.max(
+    1,
+    m.time-state.upgrades.kitchen
+  );
+
+  const job={remaining:seconds};
+
+  cookJobs[id]=job;
+
+  writeLog("Memasak "+m.name+"...");
+
+  updateHeader();
+  renderPanel();
+
+  // Memasak tetap berjalan saat game dijeda.
+  const interval=setInterval(()=>{
+    if(!cookJobs[id]) {
+      clearInterval(interval);
+      return;
+    }
+
+    job.remaining--;
+
+    if(job.remaining<=0) {
+      clearInterval(interval);
+      delete cookJobs[id];
+
+      state.tray.push(id);
+
+      writeLog(m.name+" selesai dimasak!");
+      renderPanel();
+    }
+  },1000);
+
+  job.interval=interval;
+}
+
+function clearTray() {
+  if(state.tray.length===0) return;
+
+  state.tray=[];
+  writeLog("Meja penyajian dibersihkan.");
+  renderPanel();
+}
+
+
+// ========================================
+// 7. SISTEM PENYAJIAN
+// ========================================
+
+function serve() {
+  const c=selectedCustomer();
+
+  if(!c) {
+    writeLog("Tidak ada pelanggan aktif.");
+    return;
+  }
+
+  const correct=
+    c.order.length===state.tray.length &&
+    c.order.every(id=>state.tray.includes(id));
+
+  if(!correct) {
+    writeLog("Pesanan belum lengkap atau tidak cocok.");
+    return;
+  }
+
+  const revenue=c.order.reduce(
+    (total,id)=>total+menuById(id).price,0
+  );
+
+  const bonus=Math.floor(
+    revenue*c.patience/100*0.15
+  );
+
+  state.money+=revenue+bonus;
+  state.reputation=Math.min(100,state.reputation+2);
+  state.served++;
+
+  writeLog(
+    c.name+" puas! Pendapatan "+money(revenue+bonus)
+  );
+
+  state.tray=[];
+
+  removeCustomer(c.id);
+
+  updateHeader();
+  checkStory();
+  saveGame();
+}
+
+
+// ========================================
+// 8. UPGRADE
+// ========================================
+
+function renderShop() {
+  const content=$("sideContent");
+
+  let html=`
+    <div class="section-title">🏪 PENGEMBANGAN WARKOP</div>
+    <div class="order-box">
+      Saldo tersedia: <strong>${money(state.money)}</strong>
+    </div>
+  `;
+
+  upgrades.forEach(u=>{
+    const level=state.upgrades[u.id];
+    const price=u.base*(level+1);
+
+    html+=`
+      <div class="upgrade-item">
+        <div>
+          <strong>${u.name} Lv.${level}</strong>
+          <small>${u.description}</small>
+        </div>
+        <button
+          onclick="buyUpgrade('${u.id}')"
+          ${level>=u.max||state.money<price?"disabled":""}>
+          ${level>=u.max?"MAX":money(price)}
+        </button>
+      </div>
+    `;
+  });
+
+  html+=`
+    <div class="section-title">📖 CATATAN USAHA</div>
+    <div class="order-box">
+      Total pelanggan dilayani: ${state.served}<br>
+      Reputasi: ${state.reputation}/100<br>
+      Hari usaha: ${state.day}
+    </div>
+  `;
+
+  content.innerHTML=html;
+}
+
+function buyUpgrade(id) {
+  const u=upgrades.find(x=>x.id===id);
+  if(!u) return;
+
+  const level=state.upgrades[id];
+  const price=u.base*(level+1);
+
+  if(level>=u.max||state.money<price) return;
+
+  state.money-=price;
+  state.upgrades[id]++;
+
+  writeLog(u.name+" berhasil ditingkatkan.");
+
+  updateHeader();
+  renderPanel();
+  saveGame();
+}
+
+
+// ========================================
+// 9. WAKTU DAN SIMULASI
+// ========================================
+
+function gameLoop(timestamp) {
+  const dt=lastFrame?
+    Math.min((timestamp-lastFrame)/1000,.1):0;
+
+  lastFrame=timestamp;
+
+  if(state.running) {
+    state.minutes+=dt*2;
+    state.spawnTimer-=dt;
+
+    if(state.spawnTimer<=0) {
+      spawnCustomer();
+
+      state.spawnTimer=
+        random(10,16)-state.upgrades.decoration*2;
+    }
+
+    state.customers.forEach(c=>{
+      c.patience-=dt*(.8-state.upgrades.staff*.15);
+    });
+
+    const expired=state.customers.filter(c=>c.patience<=0);
+
+    expired.forEach(c=>{
+      writeLog(c.name+" pergi karena terlalu lama menunggu.");
+      state.reputation=Math.max(0,state.reputation-3);
+      removeCustomer(c.id);
+    });
+
+    if(state.minutes>=1440) {
+      state.minutes=420;
+      state.day++;
+
+      state.customers=[];
+      state.selected=null;
+      state.tray=[];
+
+      writeLog("Hari baru dimulai!");
+      dailyStory();
+      renderPanel();
+    }
+
+    autoSave+=dt;
+
+    if(autoSave>=15) {
+      saveGame();
+      autoSave=0;
+    }
+  }
+
+  updateHeader();
+  drawWorld(timestamp/1000);
+
+  requestAnimationFrame(gameLoop);
+}
+
+
+// ========================================
+// 10. CERITA GAME
+// ========================================
+
+function showStory(title,text) {
+  $("modalTitle").textContent=title;
+  $("modalText").textContent=text;
+  $("modal").classList.remove("hidden");
+  state.running=false;
+}
+
+function closeModal() {
+  $("modal").classList.add("hidden");
+  state.running=true;
+  saveGame();
+}
+
+function checkStory() {
+  if(state.served>=5&&state.storyStage<1) {
+    state.storyStage=1;
+
+    showStory(
+      "🌟 Warkop Mulai Dikenal",
+      "Pelanggan mulai berdatangan. Ibu menelepon dan bangga melihat usaha kecilmu berkembang."
+    );
+  } else if(state.served>=20&&state.storyStage<2) {
+    state.storyStage=2;
+
+    showStory(
+      "📈 Pelanggan Tetap",
+      "Seorang mahasiswa menawarkan diri untuk membantu usaha warkopmu."
+    );
+  } else if(state.served>=50&&state.storyStage<3) {
+    state.storyStage=3;
+
+    showStory(
+      "🏆 Pengusaha Muda",
+      "Warkopmu menjadi tempat nongkrong favorit mahasiswa!"
+    );
+  }
+}
+
+function dailyStory() {
+  if(state.day===3) {
+    showStory(
+      "📚 Ujian Kuliah",
+      "Kamu harus membagi waktu antara kuliah dan mengurus warkop."
+    );
+  }
+
+  if(state.day===7) {
+    showStory(
+      "🎉 Satu Minggu",
+      "Selamat! Kamu berhasil melewati minggu pertama membuka warkop."
+    );
+  }
+}
+
+
+// ========================================
+// 11. GAMBAR ISOMETRIC
+// ========================================
+
+function iso(x,y,z=0) {
+  return {
+    x:450+(x-y)*.72,
+    y:250+(x+y)*.36-z
+  };
+}
+
+function poly(points,color,stroke="#0003") {
+  ctx.beginPath();
+
+  points.forEach((p,i)=>{
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
+
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.fill();
+
+  if(stroke) {
+    ctx.strokeStyle=stroke;
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+}
+
+function shade(hex,amount) {
+  const n=parseInt(hex.slice(1),16);
+
+  const rgb=[
+    (n>>16)&255,
+    (n>>8)&255,
+    n&255
+  ].map(v=>Math.max(0,Math.min(255,v+amount)));
+
+  return "#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+function box(x,y,w,d,h,color) {
+  const a=iso(x,y);
+  const b=iso(x+w,y);
+  const c=iso(x+w,y+d);
+  const e=iso(x,y+d);
+
+  const ah=iso(x,y,h);
+  const bh=iso(x+w,y,h);
+  const ch=iso(x+w,y+d,h);
+  const eh=iso(x,y+d,h);
+
+  poly([e,c,ch,eh],shade(color,-30));
+  poly([b,c,ch,bh],shade(color,-15));
+  poly([a,b,bh,ah],color);
+  poly([ah,bh,ch,eh],shade(color,20));
+}
+
+function drawFloor() {
+  ctx.fillStyle="#31453f";
+  ctx.fillRect(0,0,W,H);
+
+  poly([
+    iso(0,0),
+    iso(620,0),
+    iso(620,400),
+    iso(0,400)
+  ],"#9b7955");
+
+  for(let x=0;x<620;x+=40) {
+    for(let y=0;y<400;y+=40) {
+      poly([
+        iso(x,y),
+        iso(x+40,y),
+        iso(x+40,y+40),
+        iso(x,y+40)
+      ],(x/40+y/40)%2===0?"#a98760":"#92714e","#765d44");
+    }
+  }
+}
+
+function drawWalls() {
+  box(0,0,620,12,150,"#b99b76");
+  box(0,0,12,400,150,"#80664d");
+
+  box(140,0,270,12,100,"#68442c");
+
+  ctx.fillStyle="#ffe0a4";
+  ctx.font="bold 22px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("WARKOP KITA",450,185);
+}
+
+function drawFurniture() {
+  // Meja pelanggan
+  box(120,100,90,55,45,"#75482d");
+  box(280,180,90,55,45,"#75482d");
+  box(440,95,90,55,45,"#75482d");
+
+  // Kursi
+  box(75,130,35,35,25,"#b47b48");
+  box(230,205,35,35,25,"#b47b48");
+  box(395,120,35,35,25,"#b47b48");
+
+  // Dapur
+  box(30,300,150,55,65,"#59412f");
+  box(55,305,35,35,12,"#424b4d");
+
+  // Etalase
+  box(210,310,100,45,75,"#896142");
+
+  // Rak
+  box(400,15,140,25,75,"#69452e");
+
+  // Lampu
+  ctx.fillStyle="#f7d38e";
+  ctx.beginPath();
+  ctx.arc(700,100,13,0,Math.PI*2);
+  ctx.fill();
+}
+
+function drawCharacter(x,y,color,name,selected=false,time=0) {
+  const p=iso(x,y);
+
+  const bounce=Math.sin(time*3)*1.5;
+
+  // Bayangan
+  ctx.fillStyle="#0005";
+  ctx.beginPath();
+  ctx.ellipse(p.x,p.y+2,17,7,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Penanda karakter aktif
+  if(selected) {
+    ctx.strokeStyle="#ffe07a";
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.ellipse(p.x,p.y,23,9,0,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  // Kaki
+  ctx.fillStyle="#272d32";
+  ctx.fillRect(p.x-8,p.y-19+bounce,7,18);
+  ctx.fillRect(p.x+2,p.y-19-bounce,7,18);
+
+  // Badan
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.roundRect(p.x-12,p.y-48+bounce,24,30,6);
+  ctx.fill();
+
+  // Kepala
+  ctx.fillStyle="#d9a27d";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y-56+bounce,11,0,Math.PI*2);
+  ctx.fill();
+
+  // Rambut
+  ctx.fillStyle="#35251e";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y-61+bounce,10,Math.PI,Math.PI*2);
+  ctx.fill();
+
+  // Nama
+  ctx.font="bold 10px Arial";
+  ctx.textAlign="center";
+  ctx.fillStyle="#fff";
+  ctx.fillText(name,p.x,p.y-74+bounce);
+}
+
+function drawCustomerBubble(c) {
+  const p=iso(c.x,c.y);
+  const bx=p.x;
+  const by=p.y-132;
+
+  ctx.fillStyle="#fff9e9";
+  ctx.strokeStyle="#745136";
+  ctx.lineWidth=2;
+
+  ctx.beginPath();
+  ctx.roundRect(bx-68,by-25,136,43,8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle="#34261b";
+  ctx.font="bold 10px Arial";
+  ctx.textAlign="center";
+
+  ctx.fillText("PESANAN:",bx,by-9);
+
+  const order=c.order.map(id=>menuById(id).name);
+
+  ctx.font="10px Arial";
+  ctx.fillText(order.join(" + "),bx,by+7,128);
+
+  // Ekor gelembung
+  poly([
+    {x:bx-5,y:by+18},
+    {x:bx+5,y:by+18},
+    {x:bx,y:by+26}
+  ],"#fff9e9","#745136");
+
+  // Bar kesabaran
+  ctx.fillStyle="#4d3028";
+  ctx.fillRect(bx-20,p.y-83,40,5);
+
+  ctx.fillStyle=c.patience>40?"#64c77a":"#e45f4f";
+  ctx.fillRect(bx-20,p.y-83,40*Math.max(0,c.patience/100),5);
+}
+
+function drawWorld(time) {
+  ctx.clearRect(0,0,W,H);
+
+  drawFloor();
+  drawWalls();
+  drawFurniture();
+
+  // Pemilik
+  drawCharacter(110,330,"#416e9a","KAMU",false,time);
+
+  // Pelanggan
+  state.customers.forEach(c=>{
+    drawCharacter(
+      c.x,c.y,c.color,c.name,
+      c.id===state.selected,time+c.phase
+    );
+
+    drawCustomerBubble(c);
+  });
+
+  // Malam
+  const hour=Math.floor(state.minutes/60)%24;
+
+  if(hour>=18||hour<6) {
+    ctx.fillStyle="#101b3b44";
+    ctx.fillRect(0,0,W,H);
+  }
+}
+
+
+// ========================================
+// 12. TOUCHSCREEN: TAP PELANGGAN
+// ========================================
+
+let pointerStart=null;
+
+canvas.addEventListener("pointerdown",event=>{
+  const rect=canvas.getBoundingClientRect();
+
+  const x=(event.clientX-rect.left)*W/rect.width;
+  const y=(event.clientY-rect.top)*H/rect.height;
+
+  pointerStart={x,y};
+});
+
+canvas.addEventListener("pointerup",event=>{
+  if(!pointerStart) return;
+
+  const rect=canvas.getBoundingClientRect();
+
+  const x=(event.clientX-rect.left)*W/rect.width;
+  const y=(event.clientY-rect.top)*H/rect.height;
+
+  const moved=Math.hypot(
+    x-pointerStart.x,
+    y-pointerStart.y
+  );
+
+  pointerStart=null;
+
+  if(moved>25) return;
+
+  let nearest=null;
+  let best=Infinity;
+
+  state.customers.forEach(c=>{
+    const p=iso(c.x,c.y);
+    const d=Math.hypot(x-p.x,y-(p.y-42));
+
+    if(d<best&&d<70) {
+      nearest=c;
+      best=d;
+    }
+  });
+
+  if(nearest) selectCustomer(nearest.id);
+});
+
+
+// ========================================
+// 13. PAUSE DAN LOG
+// ========================================
+
+function togglePause() {
+  state.running=!state.running;
+  updateHeader();
+
+  writeLog(state.running?"Game dilanjutkan.":"Game dijeda.");
+}
+
+function showLog() {
+  currentTab="shop";
+
+  document.querySelectorAll(".tab").forEach(b=>
+    b.classList.toggle("active",b.dataset.tab==="shop")
+  );
+
+  renderShop();
+
+  $("sideContent").innerHTML=`
+    <div class="section-title">📖 CATATAN WARKOP</div>
+    <div id="log"></div>
+  `;
+
+  renderLog();
+}
+
+
+// ========================================
+// 14. SAVE DAN LOAD
+// ========================================
+
+function saveGame() {
+  try {
+    const data={
+      ...state,
+      running:true,
+      tray:[],
+      customers:state.customers
+    };
+
+    localStorage.setItem(
+      "warkopMobileSave",
+      JSON.stringify(data)
+    );
+
+    writeLog("Permainan berhasil disimpan.");
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+function loadGame() {
+  try {
+    const saved=localStorage.getItem("warkopMobileSave");
+
+    if(!saved) return;
+
+    const data=JSON.parse(saved);
+
+    state={
+      ...defaultState,
+      ...data,
+      running:true,
+      tray:[],
+      customers:data.customers||[],
+      upgrades:{
+        ...defaultState.upgrades,
+        ...(data.upgrades||{})
+      }
+    };
+
+    state.selected=state.customers.some(
+      c=>c.id===state.selected
+    )?state.selected:
+      (state.customers[0]?.id??null);
+
+    state.customers.forEach(c=>{
+      c.patience=Math.max(1,c.patience);
+    });
+
+    writeLog("Data permainan berhasil dimuat.");
+  } catch(e) {
+    console.error("Save rusak:",e);
+  }
+}
+
+function resetGame() {
+  if(!confirm("Hapus seluruh progres permainan?")) return;
+
+  Object.values(cookJobs).forEach(job=>
+    clearInterval(job.interval)
+  );
+
+  localStorage.removeItem("warkopMobileSave");
+  location.reload();
+}
+
+
+// ========================================
+// 15. MULAI GAME
+// ========================================
+
+function dailyStory() {
+  if(state.day===3) {
+    showStory(
+      "📚 Ujian Kuliah",
+      "Besok ada ujian. Kamu harus mengatur waktu antara kuliah dan usaha."
+    );
+  }
+
+  if(state.day===7) {
+    showStory(
+      "🎉 Satu Minggu",
+      "Warkopmu sudah berjalan selama satu minggu!"
+    );
+  }
+}
+
+function init() {
+  loadGame();
+
+  updateHeader();
+  renderPanel();
+
+  writeLog("Warkop berhasil dibuka.");
+  writeLog("Tap pelanggan untuk melihat pesanan.");
+  writeLog("Gunakan tab Dapur untuk memasak.");
+
+  requestAnimationFrame(gameLoop);
+}
+
+init();
+
+</script>
+</body>
+</html>
